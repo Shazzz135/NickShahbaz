@@ -5,21 +5,25 @@ import { ProtectedRoute } from './components/ProtectedRoute';
 import { SmoothScroll } from './components/layout/SmoothScroll';
 import { Preloader } from './components/layout/Preloader';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { DeferredSection } from './components/common/DeferredSection';
 import { HeroSection } from './components/sections/HeroSection';
-import { AboutSection } from './components/sections/AboutSection';
-import { ProjectGallery } from './components/sections/ProjectGallery';
-import { ExperienceTimeline } from './components/sections/ExperienceTimeline';
 import { HeroSpotifyPlayer } from './components/sections/HeroSpotifyPlayer';
 import { useSiteMeta } from './hooks/useSiteMeta';
-import { useAboutMeta } from './hooks/useAboutMeta';
-import { useProjects } from './hooks/useProjects';
-import { useExperiences } from './hooks/useExperiences';
 import { useDynamicFavicon } from './hooks/useDynamicFavicon';
 import { DEFAULT_HERO_META, type HeroMetaConfig } from './types/siteMeta';
 
-// Code-split 3D canvas, contact section, and admin routes so entry bundle stays lightweight and fast
+// Code-split 3D canvas, below-the-fold sections, and admin routes so entry bundle stays lightweight and fast
 const CanvasBackground = lazy(() =>
   import('./components/3d/CanvasBackground').then((m) => ({ default: m.CanvasBackground }))
+);
+const AboutSection = lazy(() =>
+  import('./components/sections/AboutSection').then((m) => ({ default: m.AboutSection }))
+);
+const ProjectGallery = lazy(() =>
+  import('./components/sections/ProjectGallery').then((m) => ({ default: m.ProjectGallery }))
+);
+const ExperienceTimeline = lazy(() =>
+  import('./components/sections/ExperienceTimeline').then((m) => ({ default: m.ExperienceTimeline }))
 );
 const ContactSection = lazy(() =>
   import('./components/sections/ContactSection').then((m) => ({ default: m.ContactSection }))
@@ -39,13 +43,9 @@ function GlobalBranding() {
 }
 
 function PublicPortfolio() {
+  // Only block the initial reveal on above-the-fold Hero data; below-the-fold sections load on scroll
   const { loading: heroLoading } = useSiteMeta('hero', DEFAULT_HERO_META);
-  const { loading: aboutLoading } = useAboutMeta();
-  const { loading: projectsLoading } = useProjects();
-  const { loading: experiencesLoading } = useExperiences();
-
-  // All primary database tables must be resolved before revealing content
-  const isDataReady = !heroLoading && !aboutLoading && !projectsLoading && !experiencesLoading;
+  const isDataReady = !heroLoading;
 
   return (
     <>
@@ -61,19 +61,25 @@ function PublicPortfolio() {
           {/* 1. Dynamic Hero Section with 3D Foreground Elements */}
           <HeroSection />
 
-          {/* 2. About Me, Skills Matrix & Philosophy */}
-          <AboutSection />
+          {/* 2. About Me, Skills Matrix & Philosophy (deferred until near viewport) */}
+          <DeferredSection id="about" minHeight={700}>
+            <AboutSection />
+          </DeferredSection>
 
-          {/* 3. Application Development Project Gallery & Detail Modals */}
-          <ProjectGallery />
+          {/* 3. Application Development Project Gallery & Detail Modals (deferred until near viewport) */}
+          <DeferredSection id="projects" minHeight={800}>
+            <ProjectGallery />
+          </DeferredSection>
 
-          {/* 4. Experience & Career Interactive Timeline */}
-          <ExperienceTimeline />
+          {/* 4. Experience & Career Interactive Timeline (deferred until near viewport) */}
+          <DeferredSection id="experience" minHeight={700}>
+            <ExperienceTimeline />
+          </DeferredSection>
 
-          {/* 5. Contact & Collaboration Section */}
-          <Suspense fallback={<div className="w-full min-h-[400px]" />}>
+          {/* 5. Contact & Collaboration Section (deferred until near viewport) */}
+          <DeferredSection id="contact" minHeight={500}>
             <ContactSection />
-          </Suspense>
+          </DeferredSection>
         </div>
       </SmoothScroll>
 
