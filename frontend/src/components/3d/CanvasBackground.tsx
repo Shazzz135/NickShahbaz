@@ -34,15 +34,28 @@ function getSnapshot() {
   return isMobile || isLowConcurrency;
 }
 
+function subscribeVisibility(callback: () => void) {
+  if (typeof document === 'undefined') return () => {};
+  document.addEventListener('visibilitychange', callback);
+  return () => document.removeEventListener('visibilitychange', callback);
+}
+
+function getVisibilitySnapshot() {
+  if (typeof document === 'undefined') return true;
+  return !document.hidden;
+}
+
 export const CanvasBackground: React.FC<CanvasBackgroundProps> = ({
   showTerrain = true,
   showStars = true,
 }) => {
   const isLowPower = useSyncExternalStore(subscribe, getSnapshot, () => false);
+  const isTabVisible = useSyncExternalStore(subscribeVisibility, getVisibilitySnapshot, () => true);
 
   return (
     <div className="fixed inset-0 pointer-events-none z-0 overflow-hidden">
       <Canvas
+        frameloop={isTabVisible ? 'always' : 'never'}
         camera={{ position: [0, 0.6, 7], fov: 60 }}
         dpr={isLowPower ? [1, 1.25] : [1, 2]}
         gl={{

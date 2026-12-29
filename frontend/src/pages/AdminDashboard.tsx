@@ -1,12 +1,24 @@
-import React, { useState } from 'react';
+import React, { lazy, Suspense, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { Badge } from '../components/common/Badge';
-import { SiteSettingsManager } from '../components/admin/SiteSettingsManager';
-import { AboutManager } from '../components/admin/AboutManager';
-import { ProjectsManager } from '../components/admin/ProjectsManager';
-import { ExperienceManager } from '../components/admin/ExperienceManager';
-import { InquiriesViewer } from '../components/admin/InquiriesViewer';
+
+// Code-split each CMS manager so only the opened admin tab is loaded
+const SiteSettingsManager = lazy(() =>
+  import('../components/admin/SiteSettingsManager').then((m) => ({ default: m.SiteSettingsManager }))
+);
+const AboutManager = lazy(() =>
+  import('../components/admin/AboutManager').then((m) => ({ default: m.AboutManager }))
+);
+const ProjectsManager = lazy(() =>
+  import('../components/admin/ProjectsManager').then((m) => ({ default: m.ProjectsManager }))
+);
+const ExperienceManager = lazy(() =>
+  import('../components/admin/ExperienceManager').then((m) => ({ default: m.ExperienceManager }))
+);
+const InquiriesViewer = lazy(() =>
+  import('../components/admin/InquiriesViewer').then((m) => ({ default: m.InquiriesViewer }))
+);
 import { 
   LogOut, 
   Terminal, 
@@ -138,11 +150,20 @@ export const AdminDashboard: React.FC = () => {
 
         {/* Tab Content Panel - Clean Static Styling */}
         <main className="p-4 sm:p-6 lg:p-8 rounded-xl bg-[#0f0f13] border border-white/10">
-          {activeTab === 'settings' && <SiteSettingsManager />}
-          {activeTab === 'about' && <AboutManager />}
-          {activeTab === 'projects' && <ProjectsManager />}
-          {activeTab === 'experiences' && <ExperienceManager />}
-          {activeTab === 'inquiries' && <InquiriesViewer />}
+          <Suspense
+            fallback={
+              <div className="py-16 text-center text-xs font-mono text-[#94949e] space-y-2">
+                <div className="w-5 h-5 border-2 border-[#e50914] border-t-transparent rounded-full animate-spin mx-auto" />
+                <p>Loading CMS module...</p>
+              </div>
+            }
+          >
+            {activeTab === 'settings' && <SiteSettingsManager />}
+            {activeTab === 'about' && <AboutManager />}
+            {activeTab === 'projects' && <ProjectsManager />}
+            {activeTab === 'experiences' && <ExperienceManager />}
+            {activeTab === 'inquiries' && <InquiriesViewer />}
+          </Suspense>
         </main>
 
         {/* Security & RLS Footer Badge */}

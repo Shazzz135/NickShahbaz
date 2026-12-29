@@ -63,6 +63,8 @@ export const AdaptiveProjectImage: React.FC<AdaptiveProjectImageProps> = ({
             src={src!}
             alt=""
             aria-hidden="true"
+            loading="lazy"
+            decoding="async"
             className="absolute inset-0 w-full h-full object-cover scale-110 blur-2xl opacity-40"
           />
           <img
